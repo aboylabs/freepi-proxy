@@ -1,0 +1,19 @@
+# Secrets / state lokal
+data/
+.env
+*.db
+*.db-wal
+*.db-shm
+api_key.txt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

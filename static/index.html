@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freepi Proxy</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#11161f; --panel2:#161c27; --line:#1f2836; --text:#e6edf7;
+    --dim:#8b9ab1; --accent:#4ade80; --accent2:#38bdf8; --warn:#fbbf24; --err:#f87171; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent2)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:#0d1118;position:sticky;top:0;z-index:5}
+  .logo{font-weight:700;letter-spacing:.3px}
+  .logo span{color:var(--accent)}
+  nav{display:flex;gap:6px;margin-left:20px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+  nav button:hover{color:var(--text);background:var(--panel)}
+  nav button.on{color:var(--text);background:var(--panel2);border-color:var(--line)}
+  main{padding:22px;max-width:1180px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  h2{font-size:15px;margin:0 0 12px}
+  .sub{color:var(--dim);font-size:12.5px;margin-bottom:18px}
+  .grid{display:grid;gap:14px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .card .k{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  .card .v{font-size:22px;font-weight:650;margin-top:4px}
+  .card .v.small{font-size:15px;font-weight:600;word-break:break-all}
+  section{display:none}
+  section.on{display:block}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:180px}
+  input,select,textarea{background:#0d1219;border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:8px;font:inherit;font-size:13px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:#2b3a50}
+  button.btn{background:var(--accent);color:#04140b;border:none;padding:9px 14px;border-radius:8px;font-weight:650;cursor:pointer;font-size:13px}
+  button.btn:hover{filter:brightness(1.08)}
+  button.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:500}
+  button.btn.danger{background:#3a1618;color:#ffb4b4;border:1px solid #5c2226;font-weight:500}
+  button.btn.sm{padding:5px 9px;font-size:12px;border-radius:7px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{padding:9px 11px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;background:#0e131b}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;border:1px solid}
+  .pill.ok{color:var(--accent);border-color:#1e4b32;background:#0d1f16}
+  .pill.off{color:var(--dim);border-color:var(--line);background:var(--panel2)}
+  .pill.err{color:var(--err);border-color:#4a2224;background:#1f0f10}
+  .pill.free{color:var(--accent2);border-color:#173d52;background:#0c1a23}
+  .pill.prem{color:var(--warn);border-color:#4a3a15;background:#1f1808}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .muted{color:var(--dim)}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .code{background:#0d1219;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-x:auto;white-space:pre;color:#cfe0f5}
+  .toast{position:fixed;bottom:18px;right:18px;background:#12202c;border:1px solid #1e3d52;padding:10px 14px;border-radius:9px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:420px;z-index:50}
+  .toast.show{opacity:1;transform:none}
+  .toast.bad{background:#2a1416;border-color:#5c2226}
+  .loginbox{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .codebig{font-family:ui-monospace,Menlo,monospace;font-size:26px;letter-spacing:3px;font-weight:700;color:var(--accent)}
+  .spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hint{font-size:12px;color:var(--dim);margin-top:6px}
+  .scroll{max-height:420px;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">free<span>pi</span>-proxy</div>
+  <nav>
+    <button data-tab="dash" class="on">Dashboard</button>
+    <button data-tab="accounts">Akun</button>
+    <button data-tab="models">Model</button>
+    <button data-tab="proxies">Proxy</button>
+    <button data-tab="logs">Log</button>
+    <button data-tab="settings">Pengaturan</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-dash" class="on">
+    <h1>Dashboard</h1>
+    <div class="sub">Proxy OpenAI-compatible di atas akun Freepi. Endpoint: <span class="mono" id="baseurl"></span></div>
+    <div class="grid cards" id="statcards"></div>
+    <div class="box">
+      <h2>Cara pakai</h2>
+      <div class="code" id="usagecode"></div>
+    </div>
+    <div class="box">
+      <h2>Log terakhir</h2>
+      <div class="scroll"><table id="dashlog"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-accounts">
+    <h1>Akun</h1>
+    <div class="sub">Round-robin antar akun. Tiap akun Freepi cuma boleh 1 request paralel, jadi request lain antre di queue.</div>
+    <div class="box">
+      <h2>Tambah akun</h2>
+      <div class="row">
+        <button class="btn" id="btn-login">Login GitHub (device code)</button>
+        <button class="btn ghost" id="btn-import">Import dari CLI (~/.free-pi)</button>
+        <span class="muted" id="login-state"></span>
+      </div>
+      <div id="login-panel" style="display:none;margin-top:14px">
+        <div class="loginbox">
+          <div>
+            <div class="muted" style="font-size:12px">Buka <a id="login-url" target="_blank" rel="noopener"></a></div>
+            <div class="codebig" id="login-code">----</div>
+            <div class="hint">Masukkan kode di GitHub, lalu tunggu sampai <span class="mono">pending</span> berubah jadi <span class="mono">done</span>.</div>
+          </div>
+          <div style="min-width:160px"><div id="login-poll" class="muted">menunggu…</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="margin:0">Daftar akun</h2>
+        <span class="grow"></span>
+        <button class="btn ghost sm" id="btn-refresh-all">Refresh semua</button>
+      </div>
+      <div class="scroll"><table id="acctable"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-models">
+    <h1>Model</h1>
+    <div class="sub">Model yang bisa dipakai lewat <span class="mono">/v1/chat/completions</span>. Yang gratis unlimited: <b>particle</b>, <b>deepseek-v4.1-flash</b>, <b>glm-5.3-flash</b>.</div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="grow" style="max-width:280px">
+        <label class="muted" style="font-size:12px">Model default (kalau client minta model tak dikenal / "auto")</label>
+        <select id="sel-default"></select>
+      </div>
+      <button class="btn" id="btn-save-model" style="align-self:flex-end">Simpan default</button>
+      <button class="btn ghost" id="btn-reload-models" style="align-self:flex-end">Refresh dari server</button>
+    </div>
+    <div class="scroll"><table id="modtable"></table></div>
+  </section>
+
+  <section id="tab-proxies">
+    <h1>Proxy</h1>
+    <div class="sub">Proxy keluar dipakai bergiliran (round-robin) untuk request ke Freepi. Format: <span class="mono">http://user:pass@host:port</span>, <span class="mono">socks5://host:port</span>, <span class="mono">host:port</span>.</div>
+    <div class="box">
+      <h2>Tambah proxy</h2>
+      <div class="row">
+        <div class="grow"><input id="in-proxy-url" placeholder="http://user:pass@host:port atau socks5://host:port"></div>
+        <div style="width:180px"><input id="in-proxy-label" placeholder="label (opsional)"></div>
+        <button class="btn" id="btn-add-proxy">Tambah</button>
+      </div>
+      <div class="hint">Kosongkan daftar = koneksi langsung (IP mesin ini).</div>
+    </div>
+    <div class="scroll"><table id="proxtable"></table></div>
+  </section>
+
+  <section id="tab-logs">
+    <h1>Log</h1>
+    <div class="row" style="margin-bottom:12px">
+      <span class="muted">200 request terakhir</span><span class="grow"></span>
+      <button class="btn ghost sm" id="btn-refresh-logs">Refresh</button>
+    </div>
+    <div class="scroll"><table id="logtable"></table></div>
+  </section>
+
+  <section id="tab-settings">
+    <h1>Pengaturan</h1>
+    <div class="sub">API key dipakai client sebagai <span class="mono">Authorization: Bearer &lt;key&gt;</span>. Kosong = tanpa auth (hanya aman kalau bind ke 127.0.0.1).</div>
+    <div class="box">
+      <h2>API key</h2>
+      <div class="row">
+        <div class="grow"><input id="in-apikey" class="mono" placeholder="(tanpa auth)"></div>
+        <button class="btn ghost" id="btn-gen-key">Generate</button>
+        <button class="btn" id="btn-save-key">Simpan</button>
+      </div>
+      <div class="hint">Setelah ganti key, client harus pakai key baru.</div>
+    </div>
+    <div class="box">
+      <h2>Routing</h2>
+      <div class="row">
+        <div style="width:220px">
+          <label class="muted" style="font-size:12px">Strategi pilih akun</label>
+          <select id="sel-strategy">
+            <option value="roundrobin">Round-robin</option>
+            <option value="least_used">Least used (paling sedikit sukses)</option>
+          </select>
+        </div>
+        <div style="width:220px">
+          <label class="muted" style="font-size:12px">Rotasi proxy keluar</label>
+          <select id="sel-rotate">
+            <option value="1">Aktif (round-robin)</option>
+            <option value="0">Nonaktif (pakai proxy pertama)</option>
+          </select>
+        </div>
+        <div style="width:180px">
+          <label class="muted" style="font-size:12px">Queue timeout (detik)</label>
+          <input id="in-queue" type="number" min="5" max="600">
+        </div>
+        <div style="width:200px">
+          <label class="muted" style="font-size:12px">Tampilkan model premium</label>
+          <select id="sel-premium">
+            <option value="1">Ya</option>
+            <option value="0">Tidak</option>
+          </select>
+        </div>
+        <button class="btn" id="btn-save-settings" style="align-self:flex-end">Simpan</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+function toast(msg, bad=false){
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+async function api(path, opts={}){
+  const r = await fetch(path, {headers:{'content-type':'application/json'}, ...opts});
+  const ct = r.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await r.json() : await r.text();
+  if(!r.ok){ const m = (data && (data.error?.message || data.detail || data.error)) || ('HTTP ' + r.status); throw new Error(typeof m === 'string' ? m : JSON.stringify(m)); }
+  return data;
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); $('#tab-' + b.dataset.tab).classList.add('on');
+  if(b.dataset.tab === 'logs') loadLogs();
+});
+
+const fmtNum = (n) => (n ?? 0).toLocaleString('id-ID');
+const fmtTime = (ts) => ts ? new Date(ts*1000).toLocaleTimeString('id-ID') : '-';
+const ago = (ts) => { if(!ts) return '-'; const d = Date.now()/1000 - ts; if(d < 60) return Math.floor(d)+'s lalu'; if(d < 3600) return Math.floor(d/60)+'m lalu'; return Math.floor(d/3600)+'j lalu'; };
+
+async function loadStatus(){
+  const s = await api('/api/status');
+  const cards = [
+    ['Akun aktif', `${s.accounts_active}/${s.accounts_total}`, ''],
+    ['Akun OK', s.accounts_ok, ''],
+    ['Proxy aktif', `${s.proxies_active}/${s.proxies_total}`, ''],
+    ['Request hari ini', fmtNum(s.requests_today), ''],
+    ['Token hari ini', fmtNum(s.tokens_today), ''],
+    ['Kredit tersisa', fmtNum(s.credits_total), ''],
+  ];
+  $('#statcards').innerHTML = cards.map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('#baseurl').textContent = location.origin + '/v1';
+  $('#usagecode').textContent = `curl ${location.origin}/v1/chat/completions \\\n  -H "Authorization: Bearer ${s.api_key || 'tanpa-key'}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${s.default_model || 'deepseek-v4.1-flash'}","messages":[{"role":"user","content":"halo"}],"stream":true}'`;
+  return s;
+}
+
+function acctRows(list){
+  if(!list.length) return '<tr><td class="muted">Belum ada akun. Klik "Login GitHub" atau "Import dari CLI".</td></tr>';
+  const rows = list.map(a => {
+    const st = a.inflight ? '<span class="pill free">dipakai</span>'
+      : a.cooldown ? `<span class="pill err">cooldown ${a.cooldown}s</span>`
+      : !a.enabled ? '<span class="pill off">nonaktif</span>'
+      : a.last_error ? `<span class="pill err" title="${esc(a.last_error)}">error</span>`
+      : '<span class="pill ok">ok</span>';
+    return `<tr>
+      <td class="mono">${a.id}</td>
+      <td><b>${esc(a.handle || '-')}</b><div class="muted" style="font-size:11.5px">${esc(a.email || a.user_id || '')}</div></td>
+      <td>${esc(a.tier || '-')}</td>
+      <td>${fmtNum(a.credits)}<span class="muted">/${fmtNum(a.allowance)}</span></td>
+      <td>${st}${a.last_error ? `<div class="muted" style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(a.last_error)}">${esc(a.last_error)}</div>`:''}</td>
+      <td>${a.ok_count}<span class="muted">/${a.err_count}</span></td>
+      <td class="muted" style="font-size:12px">${ago(a.last_used)}</td>
+      <td>
+        <button class="btn ghost sm" onclick="testAcct(${a.id})">Tes</button>
+        <button class="btn ghost sm" onclick="toggleAcct(${a.id})">${a.enabled ? 'Matikan' : 'Aktifkan'}</button>
+        <button class="btn danger sm" onclick="delAcct(${a.id})">Hapus</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<tr><th>#</th><th>Akun</th><th>Tier</th><th>Kredit</th><th>Status</th><th>Ok/Err</th><th>Terakhir</th><th></th></tr>${rows}`;
+}
+async function loadAccounts(){
+  const list = await api('/api/accounts');
+  $('#acctable').innerHTML = acctRows(list);
+}
+window.testAcct = async (id) => { toast('Tes akun #' + id + '…'); try{ const r = await api(`/api/accounts/${id}/test`, {method:'POST'}); toast(r.ok ? `OK ${r.ms}ms · ${r.reply || ''} · ${r.model || ''}` : `Gagal: ${r.code || r.error || r.status}`, !r.ok); }catch(e){ toast(e.message, true);} loadAccounts(); };
+window.toggleAcct = async (id) => { try{ await api(`/api/accounts/${id}/toggle`, {method:'POST'}); loadAccounts(); }catch(e){ toast(e.message, true);} };
+window.delAcct = async (id) => { if(!confirm('Hapus akun #' + id + '?')) return; try{ await api(`/api/accounts/${id}`, {method:'DELETE'}); loadAccounts(); }catch(e){ toast(e.message, true);} };
+
+$('#btn-import').onclick = async () => { try{ const r = await api('/api/accounts/import-cli', {method:'POST'}); toast('Import sukses: ' + (r.account?.handle || '')); loadAccounts(); }catch(e){ toast(e.message, true);} };
+$('#btn-refresh-all').onclick = async () => { const list = await api('/api/accounts'); toast('Refresh ' + list.length + ' akun…'); for(const a of list){ try{ await api(`/api/accounts/${a.id}/refresh`, {method:'POST'}); }catch(e){} } loadAccounts(); toast('Selesai refresh'); };
+
+let pollTimer = null;
+$('#btn-login').onclick = async () => {
+  try{
+    const d = await api('/api/accounts/login/start', {method:'POST', body: JSON.stringify({})});
+    $('#login-panel').style.display = 'block';
+    $('#login-url').textContent = d.verification_uri; $('#login-url').href = d.verification_uri;
+    $('#login-code').textContent = d.user_code;
+    $('#login-poll').innerHTML = '<span class="spinner"></span> menunggu approve…';
+    clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      try{
+        const r = await api('/api/accounts/login/poll?session_id=' + encodeURIComponent(d.session_id));
+        if(r.status === 'done'){ clearInterval(pollTimer); $('#login-poll').textContent = '✓ login selesai: ' + (r.account?.handle || ''); toast('Akun ditambahkan: ' + (r.account?.handle || '')); loadAccounts(); }
+        else if(r.status === 'expired'){ clearInterval(pollTimer); $('#login-poll').textContent = '✗ kode kadaluarsa, ulangi login'; }
+      }catch(e){ /* tetap poll */ }
+    }, (d.interval || 5) * 1000);
+  }catch(e){ toast(e.message, true); }
+};
+
+async function loadModels(){
+  const d = await api('/api/models');
+  const sel = $('#sel-default');
+  sel.innerHTML = d.models.map(m => `<option value="${esc(m.id)}" ${m.id === d.default_model ? 'selected' : ''}>${esc(m.name)}${m.free ? ' · FREE' : ' · premium'}</option>`).join('');
+  $('#modtable').innerHTML = `<tr><th>ID</th><th>Nama</th><th>Akses</th><th>Vision</th><th>Usage</th></tr>` + d.models.map(m => `<tr>
+    <td class="mono">${esc(m.id)}</td><td>${esc(m.name)}</td>
+    <td>${m.free ? '<span class="pill free">free unlimited</span>' : '<span class="pill prem">premium</span>'}</td>
+    <td>${m.vision ? 'ya' : '-'}</td><td class="muted">${esc(m.usage_x || '-')}</td></tr>`).join('');
+}
+$('#btn-save-model').onclick = async () => { try{ await api('/api/settings', {method:'POST', body: JSON.stringify({default_model: $('#sel-default').value})}); toast('Model default disimpan'); loadStatus(); }catch(e){ toast(e.message, true);} };
+$('#btn-reload-models').onclick = async () => { try{ await api('/api/models?force=true'); await loadModels(); toast('Katalog model di-refresh'); }catch(e){ toast(e.message, true);} };
+
+async function loadProxies(){
+  const list = await api('/api/proxies');
+  $('#proxtable').innerHTML = list.length ? `<tr><th>#</th><th>URL</th><th>Label</th><th>Status</th><th>Terakhir OK</th><th></th></tr>` + list.map(p => `<tr>
+    <td class="mono">${p.id}</td><td class="mono">${esc(p.url)}</td><td>${esc(p.label || '-')}</td>
+    <td>${p.enabled ? '<span class="pill ok">aktif</span>' : '<span class="pill off">nonaktif</span>'}${p.last_error ? ` <span class="muted" style="font-size:11px">${esc(p.last_error.slice(0,40))}</span>` : ''}</td>
+    <td class="muted">${p.last_ok ? ago(p.last_ok) : '-'}</td>
+    <td><button class="btn ghost sm" onclick="testProxy(${p.id})">Tes</button>
+        <button class="btn ghost sm" onclick="toggleProxy(${p.id})">${p.enabled ? 'Matikan' : 'Aktifkan'}</button>
+        <button class="btn danger sm" onclick="delProxy(${p.id})">Hapus</button></td></tr>`).join('') : '<tr><td class="muted">Belum ada proxy (koneksi langsung).</td></tr>';
+}
+window.testProxy = async (id) => { toast('Tes proxy #' + id + '…'); try{ const r = await api(`/api/proxies/${id}/test`, {method:'POST'}); toast(r.ok ? `OK ${r.ms}ms · IP ${r.ip || '?'}` : `Gagal: ${r.error || r.status}`, !r.ok); }catch(e){ toast(e.message, true);} loadProxies(); };
+window.toggleProxy = async (id) => { try{ await api(`/api/proxies/${id}/toggle`, {method:'POST'}); loadProxies(); }catch(e){ toast(e.message, true);} };
+window.delProxy = async (id) => { if(!confirm('Hapus proxy #' + id + '?')) return; try{ await api(`/api/proxies/${id}`, {method:'DELETE'}); loadProxies(); }catch(e){ toast(e.message, true);} };
+$('#btn-add-proxy').onclick = async () => {
+  try{ await api('/api/proxies', {method:'POST', body: JSON.stringify({url: $('#in-proxy-url').value, label: $('#in-proxy-label').value})});
+    $('#in-proxy-url').value = ''; $('#in-proxy-label').value = ''; toast('Proxy ditambahkan'); loadProxies();
+  }catch(e){ toast(e.message, true); }
+};
+
+async function loadLogs(){
+  const rows = await api('/api/logs?limit=200');
+  $('#logtable').innerHTML = `<tr><th>Waktu</th><th>Akun</th><th>Model</th><th>Status</th><th>ms</th><th>Token</th><th>Proxy</th><th>Error</th></tr>` + rows.map(r => `<tr>
+    <td class="muted" style="font-size:12px">${fmtTime(r.ts)}</td><td>${esc(r.account || '-')}</td><td class="mono">${esc(r.model || '-')}</td>
+    <td>${r.status === 200 ? '<span class="pill ok">200</span>' : `<span class="pill err">${r.status}</span>`}</td>
+    <td class="muted">${r.ms}</td><td class="muted">${fmtNum(r.tokens)}</td><td class="muted mono" style="font-size:11px">${esc((r.proxy || '').replace(/\/\/.*@/, '//***@')) || 'direct'}</td>
+    <td class="muted" style="font-size:11.5px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.error || '')}</td></tr>`).join('');
+  const d = rows.slice(0, 25);
+  $('#dashlog').innerHTML = `<tr><th>Waktu</th><th>Akun</th><th>Model</th><th>Status</th><th>ms</th><th>Error</th></tr>` + (d.length ? d.map(r => `<tr><td class="muted" style="font-size:12px">${fmtTime(r.ts)}</td><td>${esc(r.account || '-')}</td><td class="mono">${esc(r.model || '-')}</td><td>${r.status === 200 ? '<span class="pill ok">200</span>' : `<span class="pill err">${r.status}</span>`}</td><td class="muted">${r.ms}</td><td class="muted" style="font-size:11.5px">${esc(r.error || '')}</td></tr>`).join('') : '<tr><td class="muted">Belum ada request.</td></tr>');
+}
+$('#btn-refresh-logs').onclick = loadLogs;
+
+async function loadSettings(){
+  const s = await api('/api/settings');
+  $('#in-apikey').value = s.api_key || '';
+  $('#sel-strategy').value = s.strategy || 'roundrobin';
+  $('#sel-rotate').value = s.rotate_proxy || '1';
+  $('#in-queue').value = s.queue_timeout || '60';
+  $('#sel-premium').value = s.expose_premium || '1';
+}
+$('#btn-gen-key').onclick = async () => { try{ const r = await api('/api/apikey/generate', {method:'POST'}); $('#in-apikey').value = r.api_key; toast('API key baru dibuat'); }catch(e){ toast(e.message, true);} };
+$('#btn-save-key').onclick = async () => { try{ await api('/api/settings', {method:'POST', body: JSON.stringify({api_key: $('#in-apikey').value.trim()})}); toast('API key disimpan'); loadStatus(); }catch(e){ toast(e.message, true);} };
+$('#btn-save-settings').onclick = async () => { try{ await api('/api/settings', {method:'POST', body: JSON.stringify({
+  strategy: $('#sel-strategy').value, rotate_proxy: $('#sel-rotate').value, queue_timeout: $('#in-queue').value, expose_premium: $('#sel-premium').value})}); toast('Pengaturan disimpan'); loadStatus(); }catch(e){ toast(e.message, true);} };
+
+async function boot(){
+  try{
+    await loadStatus();
+    await Promise.all([loadAccounts(), loadModels(), loadProxies(), loadSettings()]);
+    await loadLogs();
+  }catch(e){ toast('Gagal load: ' + e.message, true); }
+}
+boot();
+setInterval(() => { loadStatus().catch(()=>{}); if($('#tab-accounts').classList.contains('on')) loadAccounts().catch(()=>{}); }, 5000);
+</script>
+</body>
+</html>
